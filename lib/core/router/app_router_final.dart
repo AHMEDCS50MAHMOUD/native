@@ -1,9 +1,11 @@
 // lib/core/router/app_router_final.dart — Final with all screens
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/customer_login_screen.dart';
 import '../../features/products/presentation/screens/home_screen.dart';
 import '../../features/products/presentation/screens/product_detail_screen.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
@@ -29,6 +31,7 @@ class RouteNames {
   static const checkout        = '/checkout';
   static const ordersHistory   = '/orders-history';
   static const profile         = '/profile';
+  static const login           = '/login';
   static const adminLogin      = '/admin/login';
   static const adminDashboard  = '/admin/dashboard';
   static const adminProducts   = '/admin/dashboard/products';
@@ -40,21 +43,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(adminAuthProvider);
 
   return GoRouter(
-    initialLocation: RouteNames.splash,
+    initialLocation: kIsWeb ? RouteNames.adminDashboard : RouteNames.splash,
+    
     redirect: (context, state) {
+      // لو لسه بنعرف حالة المستخدم (Loading) ننتظر ولا نفعل شيء
+      if (authState.isLoading) return null;
+
       final isLoggedIn   = authState.valueOrNull != null;
       final loc          = state.matchedLocation;
-      final isAdminRoute = loc.startsWith('/admin') && loc != RouteNames.adminLogin;
-      if (isAdminRoute && !isLoggedIn) return RouteNames.adminLogin;
-      if (loc == RouteNames.adminLogin && isLoggedIn) return RouteNames.adminDashboard;
+      final isAdminRoute = loc.startsWith('/admin');
+
+      // حماية الموبايل من الدخول للأدمن
+      if (!kIsWeb && isAdminRoute) return RouteNames.home;
+
+      // حماية الويب من الخروج للموبايل
+      if (kIsWeb && !isAdminRoute) return RouteNames.adminDashboard;
+
+      // توجيه لصفحة تسجيل الدخول لو مش مسجل
+      if (isAdminRoute && loc != RouteNames.adminLogin && !isLoggedIn) {
+        return RouteNames.adminLogin;
+      }
+
+      // توجيه للداشبورد لو مسجل دخول وفتح صفحة اللوجين
+      if (loc == RouteNames.adminLogin && isLoggedIn) {
+        return RouteNames.adminDashboard;
+      }
+      
       return null;
     },
     routes: [
-      // Splash + Onboarding (no nav)
       GoRoute(path: RouteNames.splash,     builder: (_, __) => const SplashScreen()),
       GoRoute(path: RouteNames.onboarding, builder: (_, __) => const OnboardingScreen()),
+      GoRoute(path: RouteNames.login,      builder: (_, __) => const CustomerLoginScreen()),
 
-      // Customer Shell (WITH Bottom Nav)
       ShellRoute(
         builder: (_, __, child) => MainShell(child: child),
         routes: [
@@ -70,7 +91,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Admin (NO Bottom Nav)
       GoRoute(path: RouteNames.adminLogin, builder: (_, __) => const LoginScreen()),
       GoRoute(
         path: RouteNames.adminDashboard,

@@ -1,17 +1,19 @@
 // lib/features/profile/presentation/screens/profile_screen.dart
-// NATIV — Profile Screen للعميل
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/router/app_router_final.dart';
 import '../../../../core/theme/app_theme.dart';
-
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(adminAuthProvider).valueOrNull;
+    final isLoggedIn = user != null;
+
     return Scaffold(
       backgroundColor: NativColors.black,
       appBar: AppBar(
@@ -20,7 +22,6 @@ class ProfileScreen extends ConsumerWidget {
             style: TextStyle(color: NativColors.cream, fontSize: 14, letterSpacing: 4, fontWeight: FontWeight.w300)),
       ),
       body: ListView(padding: const EdgeInsets.all(20), children: [
-
         // ── Avatar ────────────────────────────────────────────
         Center(child: Column(children: [
           Container(width: 80, height: 80,
@@ -28,13 +29,24 @@ class ProfileScreen extends ConsumerWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: NativColors.gold.withOpacity(0.4), width: 0.5),
                   color: NativColors.blackCard),
-              child: const Icon(Icons.person_outline, size: 36, color: NativColors.creamDim)),
+              child: isLoggedIn && user.photoURL != null 
+                  ? ClipOval(child: Image.network(user.photoURL!))
+                  : const Icon(Icons.person_outline, size: 36, color: NativColors.creamDim)),
           const SizedBox(height: 12),
-          const Text('أهلاً بك في NATIV',
-              style: TextStyle(color: NativColors.cream, fontSize: 16, fontWeight: FontWeight.w300, letterSpacing: 1)),
+          Text(isLoggedIn ? (user.displayName ?? user.email?.split('@').first ?? 'مرحباً بك') : 'أهلاً بك في NATIV',
+              style: const TextStyle(color: NativColors.cream, fontSize: 16, fontWeight: FontWeight.w300, letterSpacing: 1)),
           const SizedBox(height: 4),
-          const Text('تسوق بكل سهولة ويسر',
-              style: TextStyle(color: NativColors.creamDim, fontSize: 12)),
+          Text(isLoggedIn ? (user.email ?? '') : 'تسوق بكل سهولة ويسر',
+              style: const TextStyle(color: NativColors.creamDim, fontSize: 12)),
+          
+          if (!isLoggedIn) ...[
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => context.push(RouteNames.login),
+              style: ElevatedButton.styleFrom(backgroundColor: NativColors.gold, foregroundColor: Colors.black),
+              child: const Text('تسجيل الدخول'),
+            ),
+          ]
         ])),
 
         Container(margin: const EdgeInsets.symmetric(vertical: 28), height: 0.5, color: NativColors.blackBorder),
@@ -50,25 +62,27 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: 10),
         _MenuItem(icon: Icons.storefront_outlined, title: 'تصفح المنتجات', subtitle: 'اكتشف أحدث الموضة',
             onTap: () => context.go(RouteNames.home)),
-        const SizedBox(height: 8),
-        _MenuItem(icon: Icons.shopping_bag_outlined, title: 'السلة', subtitle: 'عرض منتجات السلة',
-            onTap: () => context.push(RouteNames.cart)),
 
         const SizedBox(height: 20),
         const _SectionTitle(title: 'الإعدادات'),
         const SizedBox(height: 10),
         _MenuItem(icon: Icons.info_outline, title: 'عن التطبيق', subtitle: 'NATIV Fashion Store v1.0',
             onTap: () => _showAbout(context)),
-        const SizedBox(height: 8),
-        _MenuItem(icon: Icons.headset_mic_outlined, title: 'تواصل معنا', subtitle: 'واتساب أو البريد الإلكتروني',
-            onTap: () {}),
-
-        const SizedBox(height: 20),
-        const _SectionTitle(title: 'الأدمن'),
-        const SizedBox(height: 10),
-        _MenuItem(icon: Icons.admin_panel_settings_outlined, title: 'لوحة التحكم',
-            subtitle: 'دخول للأدمن فقط', isGold: true,
-            onTap: () => context.push(RouteNames.adminLogin)),
+            
+        if (isLoggedIn) ...[
+          const SizedBox(height: 20),
+          const _SectionTitle(title: 'الحساب'),
+          const SizedBox(height: 10),
+          _MenuItem(
+            icon: Icons.logout, 
+            title: 'تسجيل الخروج', 
+            subtitle: 'الخروج من حسابك الحالي', 
+            onTap: () async {
+              await ref.read(firebaseAuthProvider).signOut();
+              if (context.mounted) context.go(RouteNames.home);
+            },
+          ),
+        ],
       ]),
     );
   }
@@ -85,8 +99,6 @@ class ProfileScreen extends ConsumerWidget {
         const Text('Fashion Store', style: TextStyle(color: NativColors.creamDim, fontSize: 12, letterSpacing: 3)),
         Container(margin: const EdgeInsets.symmetric(vertical: 16), height: 0.5, color: NativColors.blackBorder),
         const Text('Version 1.0.0', style: TextStyle(color: NativColors.creamMuted, fontSize: 13)),
-        const SizedBox(height: 4),
-        const Text('Built with Flutter + Firebase', style: TextStyle(color: NativColors.creamDim, fontSize: 12)),
         const SizedBox(height: 20),
         GestureDetector(
             onTap: () => Navigator.pop(context),
@@ -107,27 +119,27 @@ class _SectionTitle extends StatelessWidget {
 
 class _MenuItem extends StatelessWidget {
   final IconData icon; final String title, subtitle;
-  final VoidCallback onTap; final bool isGold;
-  const _MenuItem({required this.icon, required this.title, required this.subtitle, required this.onTap, this.isGold = false});
+  final VoidCallback onTap;
+  const _MenuItem({required this.icon, required this.title, required this.subtitle, required this.onTap});
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: isGold ? NativColors.goldGlow : NativColors.blackCard,
+            color: NativColors.blackCard,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isGold ? NativColors.gold.withOpacity(0.3) : NativColors.blackBorder, width: 0.5)),
+            border: Border.all(color: NativColors.blackBorder, width: 0.5)),
         child: Row(children: [
           Container(width: 38, height: 38,
-              decoration: BoxDecoration(color: isGold ? NativColors.gold.withOpacity(0.15) : NativColors.blackSoft, shape: BoxShape.circle),
-              child: Icon(icon, color: isGold ? NativColors.gold : NativColors.creamMuted, size: 18)),
+              decoration: BoxDecoration(color: NativColors.blackSoft, shape: BoxShape.circle),
+              child: Icon(icon, color: NativColors.creamMuted, size: 18)),
           const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(color: isGold ? NativColors.gold : NativColors.cream, fontSize: 13, fontWeight: FontWeight.w500)),
+            Text(title, style: const TextStyle(color: NativColors.cream, fontSize: 13, fontWeight: FontWeight.w500)),
             Text(subtitle, style: const TextStyle(color: NativColors.creamDim, fontSize: 11)),
           ])),
-          Icon(Icons.arrow_forward_ios, size: 12, color: isGold ? NativColors.gold : NativColors.creamDim),
+          const Icon(Icons.arrow_forward_ios, size: 12, color: NativColors.creamDim),
         ])),
   );
 }

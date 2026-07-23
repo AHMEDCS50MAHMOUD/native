@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../features/products/data/models/product_model.dart';
 import '../../features/products/domain/entities/product.dart';
@@ -17,6 +18,9 @@ Provider<FirebaseFirestore>((_) => FirebaseFirestore.instance);
 
 final firebaseAuthProvider =
 Provider<FirebaseAuth>((_) => FirebaseAuth.instance);
+
+final googleSignInProvider = 
+Provider<GoogleSignIn>((_) => GoogleSignIn());
 
 final adminAuthProvider = StreamProvider<User?>(
       (ref) => ref.watch(firebaseAuthProvider).authStateChanges(),

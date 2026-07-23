@@ -1,5 +1,6 @@
 // lib/features/auth/presentation/screens/login_screen.dart
 // NATIV — Luxury Admin Login
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,44 +14,44 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen>
-    with SingleTickerProviderStateMixin {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey   = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl  = TextEditingController();
   bool _loading  = false;
   bool _obscure  = true;
 
-  late final AnimationController _animCtrl;
-  late final Animation<double>   _fade;
-  late final Animation<double>   _slide;
-
-  @override
-  void initState() {
-    super.initState();
-    _animCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _fade  = Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut));
-    _slide = Tween<double>(begin: 30, end: 0).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut));
-    _animCtrl.forward();
-  }
-
-  @override
-  void dispose() { _animCtrl.dispose(); _emailCtrl.dispose(); _passCtrl.dispose(); super.dispose(); }
-
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
+      // محاولة تسجيل الدخول
       await ref.read(firebaseAuthProvider).signInWithEmailAndPassword(
         email:    _emailCtrl.text.trim(),
-        password: _passCtrl.text,
+        password: _passCtrl.text, // حذفنا الـ trim من هنا عشان لو فيه مسافات مقصودة
       );
+      
       if (mounted) context.go(RouteNames.adminDashboard);
-    } catch (_) {
+      
+    } on FirebaseAuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('بيانات الدخول غير صحيحة'),
-          backgroundColor: NativColors.blackCard,
+        String message = 'بيانات الدخول غير صحيحة';
+        if (e.code == 'user-not-found' || e.code == 'invalid-credential' || e.code == 'wrong-password') {
+          message = 'الإيميل أو كلمة المرور غير صحيحة';
+        } else if (e.code == 'network-request-failed') {
+          message = 'خطأ في الاتصال بالإنترنت';
+        }
+        
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(message),
+          backgroundColor: NativColors.error,
+        ));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('خطأ: $e'),
+          backgroundColor: NativColors.error,
         ));
       }
     } finally {
@@ -62,97 +63,64 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: NativColors.black,
-      body: AnimatedBuilder(
-        animation: _animCtrl,
-        builder: (_, __) => Opacity(
-          opacity: _fade.value,
-          child: Transform.translate(
-            offset: Offset(0, _slide.value),
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(28, 60, 28, 28),
-                child: Form(
-                  key: _formKey,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                    // ── Header ────────────────────────────────
-                    const Text('NATIV',
-                        style: TextStyle(color: NativColors.gold, fontSize: 28,
-                            fontWeight: FontWeight.w200, letterSpacing: 10)),
-                    const SizedBox(height: 6),
-                    const Text('لوحة التحكم',
-                        style: TextStyle(color: NativColors.creamMuted, fontSize: 14, letterSpacing: 1)),
-
-                    // Gold divider
-                    Container(margin: const EdgeInsets.symmetric(vertical: 32),
-                        height: 0.5, width: 48, color: NativColors.gold),
-
-                    // ── Fields ────────────────────────────────
-                    const Text('البريد الإلكتروني',
-                        style: TextStyle(color: NativColors.creamDim, fontSize: 11, letterSpacing: 2)),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      style: const TextStyle(color: NativColors.cream),
-                      decoration: const InputDecoration(hintText: 'admin@nativ.com'),
-                      validator: (v) => v == null || !v.contains('@') ? 'بريد غير صحيح' : null,
-                    ),
-                    const SizedBox(height: 20),
-                    const Text('كلمة المرور',
-                        style: TextStyle(color: NativColors.creamDim, fontSize: 11, letterSpacing: 2)),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _passCtrl,
-                      obscureText: _obscure,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _login(),
-                      style: const TextStyle(color: NativColors.cream),
-                      decoration: InputDecoration(
-                        hintText: '••••••••',
-                        suffixIcon: IconButton(
-                          icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              size: 18, color: NativColors.creamDim),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: (v) => v == null || v.length < 6 ? 'كلمة مرور قصيرة' : null,
-                    ),
-
-                    const SizedBox(height: 40),
-
-                    // ── Login Button ──────────────────────────
-                    GestureDetector(
-                      onTap: _loading ? null : _login,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: _loading ? NativColors.goldDark : NativColors.gold,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: _loading
-                              ? const SizedBox(width: 20, height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: NativColors.black))
-                              : const Text('دخول',
-                              style: TextStyle(color: NativColors.black, fontSize: 15,
-                                  fontWeight: FontWeight.w600, letterSpacing: 2)),
-                        ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('NATIV', style: TextStyle(color: NativColors.gold, fontSize: 32, fontWeight: FontWeight.w200, letterSpacing: 10)),
+                  const SizedBox(height: 8),
+                  const Text('لوحة التحكم', style: TextStyle(color: NativColors.creamMuted, fontSize: 14)),
+                  const SizedBox(height: 40),
+                  
+                  const Text('البريد الإلكتروني', style: TextStyle(color: NativColors.creamDim, fontSize: 11)),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _emailCtrl,
+                    style: const TextStyle(color: NativColors.cream),
+                    decoration: const InputDecoration(hintText: 'admin@nativ.com'),
+                    validator: (v) => v == null || !v.contains('@') ? 'بريد غير صحيح' : null,
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  const Text('كلمة المرور', style: TextStyle(color: NativColors.creamDim, fontSize: 11)),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _passCtrl,
+                    obscureText: _obscure,
+                    style: const TextStyle(color: NativColors.cream),
+                    decoration: InputDecoration(
+                      hintText: '••••••••',
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: NativColors.creamDim, size: 18),
+                        onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
-
-                    const SizedBox(height: 60),
-
-                    // ── Footer ────────────────────────────────
-                    Center(child: GestureDetector(
-                      onTap: () => context.go(RouteNames.home),
-                      child: const Text('← العودة للمتجر',
-                          style: TextStyle(color: NativColors.creamDim, fontSize: 13, letterSpacing: 0.5)),
-                    )),
-                  ]),
-                ),
+                    validator: (v) => v == null || v.length < 6 ? 'كلمة المرور قصيرة' : null,
+                  ),
+                  const SizedBox(height: 40),
+                  
+                  GestureDetector(
+                    onTap: _loading ? null : _login,
+                    child: Container(
+                      height: 52,
+                      width: double.infinity,
+                      decoration: BoxDecoration(color: _loading ? NativColors.goldDark : NativColors.gold, borderRadius: BorderRadius.circular(10)),
+                      child: Center(
+                        child: _loading 
+                          ? const CircularProgressIndicator(color: NativColors.black, strokeWidth: 2)
+                          : const Text('دخول', style: TextStyle(color: NativColors.black, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  Center(child: TextButton(onPressed: () => context.go(RouteNames.home), child: const Text('العودة للمتجر', style: TextStyle(color: NativColors.creamDim)))),
+                ],
               ),
             ),
           ),

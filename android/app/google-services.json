@@ -12,7 +12,20 @@
           "package_name": "com.example.nativ"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "244724900883-kl6ko1t6c473a3j485vgafaamaoojvtl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.nativ",
+            "certificate_hash": "24d7adf10bc1b077344e569bd9fd667b9031fd29"
+          }
+        },
+        {
+          "client_id": "244724900883-l5j4f800pj6af2u0f1jtf1t6umrqq730.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAEoR9ZruLazWp9g1ZxmWjChzx_4g_6zfQ"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "244724900883-l5j4f800pj6af2u0f1jtf1t6umrqq730.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "244724900883-tgsdps2bfmv36n0n2anaag71edjcu5ro.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.nativ"
+              }
+            }
+          ]
         }
       }
     }
