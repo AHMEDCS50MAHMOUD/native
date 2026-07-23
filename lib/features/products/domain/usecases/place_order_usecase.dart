@@ -1,10 +1,10 @@
 // ============================================================
 // lib/features/orders/domain/usecases/place_order_usecase.dart
 // ============================================================
-import 'package:nativ/features/products/domain/entities/cart_item.dart';
 
 import '../../../../core/constants/whatsapp_config.dart';
 import '../../../../core/services/whatsapp_service.dart';
+import '../entities/cart_item.dart';
 
 
 class PlaceOrderUseCase {

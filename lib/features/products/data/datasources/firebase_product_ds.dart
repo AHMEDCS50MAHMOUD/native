@@ -24,11 +24,19 @@ class FirebaseProductDataSource implements IProductRemoteDataSource {
 
   @override
   Future<List<ProductModel>> getProducts() async {
-    final snap = await _ref
-        .where('isAvailable', isEqualTo: true)
-        .orderBy('createdAt', descending: true)
-        .get();
-    return snap.docs.map((d) => ProductModel.fromFirestore(d)).toList();
+    try {
+      final snap = await _ref
+          .where('isAvailable', isEqualTo: true)
+          .orderBy('createdAt', descending: true)
+          .get();
+      return snap.docs.map((d) => ProductModel.fromFirestore(d)).toList();
+    } on FirebaseException catch (_) {
+      // If Firestore permissions or connectivity prevent loading data,
+      // return an empty list so the app can still run. Keep errors silent
+      // here for a better developer experience; consider logging in
+      // production environments.
+      return [];
+    }
   }
 
   @override
@@ -50,10 +58,19 @@ class FirebaseProductDataSource implements IProductRemoteDataSource {
   Future<void> deleteProduct(String id) => _ref.doc(id).delete();
 
   @override
-  Stream<List<ProductModel>> watchProducts() => _ref
-      .where('isAvailable', isEqualTo: true)
-      .orderBy('createdAt', descending: true)
-      .snapshots()
-      .map((s) => s.docs.map((d) => ProductModel.fromFirestore(d)).toList());
+  Stream<List<ProductModel>> watchProducts() async* {
+    // Use an async generator to catch stream errors (e.g. permission denied)
+    // and yield an empty list instead of bubbling the error to UI.
+    try {
+      await for (final s in _ref
+          .where('isAvailable', isEqualTo: true)
+          .orderBy('createdAt', descending: true)
+          .snapshots()) {
+        yield s.docs.map((d) => ProductModel.fromFirestore(d)).toList();
+      }
+    } on FirebaseException catch (_) {
+      yield [];
+    }
+  }
 }
  

@@ -1,4 +1,6 @@
-import 'package:nativ/core/firebase/firebase_service.dart';
+
+
+import 'firebase_service.dart';
 
 /// مثال على استخدام Firebase Service
 /// Delete this file بعد فهمك للطريقة

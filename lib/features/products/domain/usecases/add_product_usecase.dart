@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:nativ/features/products/domain/entities/product.dart';
-import 'package:nativ/features/products/domain/repositories/i_product_repository.dart';
 
 import '../../../../core/error/failures.dart';
+import '../entities/product.dart';
+import '../repositories/i_product_repository.dart';
 
 class AddProductUseCase {
   final IProductRepository _repository;
