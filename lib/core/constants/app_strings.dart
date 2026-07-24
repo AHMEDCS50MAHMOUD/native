@@ -1,7 +1,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const String appName = 'متجر الملابس';
+  static const String appName = 'NATIV'; // ✅ تم التغيير من 'متجر الملابس'
   static const String products = 'المنتجات';
   static const String cart = 'السلة';
   static const String orders = 'الطلبات';
@@ -24,4 +24,3 @@ class AppStrings {
   static const String delete = 'حذف';
   static const String cancel = 'إلغاء';
 }
-

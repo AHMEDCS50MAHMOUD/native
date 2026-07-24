@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/router/app_router_final.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -66,7 +67,7 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: 20),
         const _SectionTitle(title: 'الإعدادات'),
         const SizedBox(height: 10),
-        _MenuItem(icon: Icons.info_outline, title: 'عن التطبيق', subtitle: 'NATIV Fashion Store v1.0',
+        _MenuItem(icon: Icons.info_outline, title: 'عن التطبيق', subtitle: 'NATIV App v1.0.0',
             onTap: () => _showAbout(context)),
             
         if (isLoggedIn) ...[
@@ -89,22 +90,58 @@ class ProfileScreen extends ConsumerWidget {
 
   void _showAbout(BuildContext context) => showDialog(
     context: context,
-    builder: (_) => Dialog(
-      backgroundColor: NativColors.blackCard,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: NativColors.blackBorder, width: 0.5)),
-      child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('NATIV', style: TextStyle(color: NativColors.gold, fontSize: 24, fontWeight: FontWeight.w200, letterSpacing: 8)),
-        const SizedBox(height: 8),
-        const Text('Fashion Store', style: TextStyle(color: NativColors.creamDim, fontSize: 12, letterSpacing: 3)),
-        Container(margin: const EdgeInsets.symmetric(vertical: 16), height: 0.5, color: NativColors.blackBorder),
-        const Text('Version 1.0.0', style: TextStyle(color: NativColors.creamMuted, fontSize: 13)),
-        const SizedBox(height: 20),
-        GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(height: 40, decoration: BoxDecoration(border: Border.all(color: NativColors.gold.withOpacity(0.4), width: 0.5), borderRadius: BorderRadius.circular(8)),
-                child: const Center(child: Text('إغلاق', style: TextStyle(color: NativColors.gold, fontSize: 13))))),
-      ])),
+    builder: (dialogContext) => Dialog(
+      backgroundColor: const Color(0xFFF3EAFB),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'NATIV App',
+              style: TextStyle(color: Color(0xFF1D1B20), fontSize: 32, fontWeight: FontWeight.w400),
+            ),
+            const Text(
+              '1.0.0',
+              style: TextStyle(color: Color(0xFF49454F), fontSize: 16),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Copyright © 2026',
+              style: TextStyle(color: Color(0xFF49454F), fontSize: 14),
+            ),
+            const SizedBox(height: 32),
+            const Text(
+              'Developer: Ahmed Darwish',
+              style: TextStyle(color: Color(0xFF1D1B20), fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+            const Text(
+              'Email:',
+              style: TextStyle(color: Color(0xFF1D1B20), fontSize: 16),
+            ),
+            const Text(
+              'ahmed.mahmoud.40rhh@gmail.com',
+              style: TextStyle(color: Color(0xFF49454F), fontSize: 16),
+            ),
+            const Text(
+              'Phone: +201143621765',
+              style: TextStyle(color: Color(0xFF1D1B20), fontSize: 16),
+            ),
+            const SizedBox(height: 32),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Close', style: TextStyle(color: Color(0xFF6750A4), fontWeight: FontWeight.w500)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

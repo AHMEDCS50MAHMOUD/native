@@ -19,7 +19,7 @@ class BottomNavBar extends ConsumerWidget {
     final cartCount = ref.watch(
         cartProvider.select((c) => c.fold(0, (s, i) => s + i.quantity)));
 
-    // ✅ تخصيص ألوان مختلفة لكل مكان (Where I am)
+    // ✅ تخصيص ألوان مميزة لكل قسم (Dynamic Accent Colors)
     final customerTabs = [
       _Tab(
         icon: Icons.home_outlined, 
@@ -41,46 +41,22 @@ class BottomNavBar extends ConsumerWidget {
         activeIcon: Icons.receipt_long, 
         label: 'طلباتي', 
         route: RouteNames.ordersHistory,
-        activeColor: NativColors.success, // لون أخضر للطلبات
+        activeColor: NativColors.success, // أخضر للطلبات
       ),
       _Tab(
         icon: Icons.person_outline, 
         activeIcon: Icons.person, 
         label: 'حسابي', 
         route: RouteNames.profile,
-        activeColor: const Color(0xFFC9A84C), // ذهبي للبروفايل
+        activeColor: const Color(0xFFC9A84C), // ذهبي دافئ
       ),
     ];
 
     final adminTabs = [
-      _Tab(
-        icon: Icons.dashboard_outlined, 
-        activeIcon: Icons.dashboard, 
-        label: 'لوحة التحكم', 
-        route: RouteNames.adminDashboard,
-        activeColor: NativColors.gold,
-      ),
-      _Tab(
-        icon: Icons.inventory_2_outlined, 
-        activeIcon: Icons.inventory_2, 
-        label: 'المنتجات', 
-        route: RouteNames.adminProducts,
-        activeColor: NativColors.goldLight,
-      ),
-      _Tab(
-        icon: Icons.receipt_outlined, 
-        activeIcon: Icons.receipt, 
-        label: 'الطلبات', 
-        route: RouteNames.adminOrders,
-        activeColor: NativColors.success, // أخضر للطلبات الواردة
-      ),
-      _Tab(
-        icon: Icons.logout, 
-        activeIcon: Icons.logout, 
-        label: 'خروج', 
-        route: RouteNames.adminLogin,
-        activeColor: NativColors.error, // أحمر لتسجيل الخروج
-      ),
+      _Tab(icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard, label: 'لوحة التحكم', route: RouteNames.adminDashboard, activeColor: NativColors.gold),
+      _Tab(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2, label: 'المنتجات', route: RouteNames.adminProducts, activeColor: NativColors.goldLight),
+      _Tab(icon: Icons.receipt_outlined, activeIcon: Icons.receipt, label: 'الطلبات', route: RouteNames.adminOrders, activeColor: NativColors.success),
+      _Tab(icon: Icons.logout, activeIcon: Icons.logout, label: 'خروج', route: RouteNames.adminLogin, activeColor: NativColors.error),
     ];
 
     final tabs = isAdmin ? adminTabs : customerTabs;
@@ -92,6 +68,8 @@ class BottomNavBar extends ConsumerWidget {
         break; 
       }
     }
+
+    final activeTab = tabs[currentIndex];
 
     return Container(
       decoration: const BoxDecoration(
@@ -129,7 +107,7 @@ class BottomNavBar extends ConsumerWidget {
                     color: isActive ? tab.activeColor : NativColors.creamDim,
                     fontWeight: isActive ? FontWeight.w500 : FontWeight.normal)),
                 const SizedBox(height: 3),
-                // ✅ المؤشر السفلي يتغير لونه حسب القسم
+                // ✅ المؤشر السفلي يتغير لونه ديناميكياً
                 AnimatedContainer(duration: const Duration(milliseconds: 200),
                     width: isActive ? 14 : 0, height: 2,
                     decoration: BoxDecoration(color: tab.activeColor, borderRadius: BorderRadius.circular(1))),
@@ -140,7 +118,7 @@ class BottomNavBar extends ConsumerWidget {
   }
 }
 
-// ✅ MainShell — للـ ShellRoute في go_router
+// ✅ MainShell — تم إصلاح الخطأ وإضافة WidgetRef ref
 class MainShell extends ConsumerWidget {
   final Widget child;
   const MainShell({super.key, required this.child});

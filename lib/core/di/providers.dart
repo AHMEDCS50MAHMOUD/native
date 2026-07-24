@@ -173,12 +173,18 @@ final ordersApiProvider = FutureProvider<List<Map<String, dynamic>>>(
   },
 );
 
+// ✅ Filter لفلترة الإيرادات
+final statsPeriodProvider = StateProvider<String>((_) => 'monthly');
+
 // Order stats
 final orderStatsProvider =
 FutureProvider<Map<String, dynamic>>((ref) async {
   final dio = ref.watch(dioProvider);
+  final period = ref.watch(statsPeriodProvider);
+  
   final response = await dio.get(
     '/orders/stats',
+    queryParameters: {'period': period},
     options: Options(extra: {'requiresAuth': true}),
   );
   return response.data['data'] as Map<String, dynamic>;
@@ -194,6 +200,9 @@ Provider<Future<void> Function(String id, String status)>(
       data: {'status': status},
       options: Options(extra: {'requiresAuth': true}),
     );
+    // ✅ تحديث البيانات فوراً بعد التغيير
+    ref.invalidate(ordersApiProvider);
+    ref.invalidate(orderStatsProvider);
   },
 );
 

@@ -13,9 +13,10 @@ class AdminDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final statsAsync  = ref.watch(orderStatsProvider);
-    final ordersAsync = ref.watch(ordersApiProvider);
-    final auth        = ref.watch(firebaseAuthProvider);
+    final statsAsync   = ref.watch(orderStatsProvider);
+    final ordersAsync  = ref.watch(ordersApiProvider);
+    final auth         = ref.watch(firebaseAuthProvider);
+    final selectedPeriod = ref.watch(statsPeriodProvider);
 
     return Scaffold(
       backgroundColor: NativColors.black,
@@ -58,6 +59,28 @@ class AdminDashboardScreen extends ConsumerWidget {
             ]),
           )),
 
+          // ── Period Selector (New) ─────────────────────────
+          SliverToBoxAdapter(child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('إحصائيات الإيرادات', style: TextStyle(color: NativColors.cream, fontSize: 13)),
+                Row(
+                  children: [
+                    _PeriodChip(label: 'اليوم', value: 'daily', selected: selectedPeriod == 'daily'),
+                    const SizedBox(width: 6),
+                    _PeriodChip(label: 'الأسبوع', value: 'weekly', selected: selectedPeriod == 'weekly'),
+                    const SizedBox(width: 6),
+                    _PeriodChip(label: 'الشهر', value: 'monthly', selected: selectedPeriod == 'monthly'),
+                    const SizedBox(width: 6),
+                    _PeriodChip(label: 'السنة', value: 'yearly', selected: selectedPeriod == 'yearly'),
+                  ],
+                ),
+              ],
+            ),
+          )),
+
           // ── Stats Cards ───────────────────────────────────
           SliverToBoxAdapter(child: statsAsync.when(
             loading: () => const Center(child: Padding(
@@ -71,7 +94,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               child: Column(children: [
                 // Big revenue card
                 _BigStatCard(
-                  label: 'إجمالي الإيرادات',
+                  label: 'إجمالي الإيرادات (${_getPeriodLabel(selectedPeriod)})',
                   value: '${stats['totalRevenue'] ?? 0}',
                   unit: 'جنيه',
                 ),
@@ -151,6 +174,36 @@ class AdminDashboardScreen extends ConsumerWidget {
       ),
     );
   }
+
+  String _getPeriodLabel(String period) {
+    switch (period) {
+      case 'daily': return 'اليوم';
+      case 'weekly': return 'الأسبوع';
+      case 'yearly': return 'السنة';
+      default: return 'الشهر';
+    }
+  }
+}
+
+// ── Period Chip Widget ───────────────────────────────────────
+class _PeriodChip extends ConsumerWidget {
+  final String label, value;
+  final bool selected;
+  const _PeriodChip({required this.label, required this.value, required this.selected});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
+    onTap: () => ref.read(statsPeriodProvider.notifier).state = value,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: selected ? NativColors.gold : NativColors.blackCard,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: selected ? NativColors.gold : NativColors.blackBorder, width: 0.5),
+      ),
+      child: Text(label, style: TextStyle(color: selected ? NativColors.black : NativColors.creamDim, fontSize: 11, fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
+    ),
+  );
 }
 
 // ── Big Stat Card ────────────────────────────────────────────
@@ -239,7 +292,7 @@ class _OrderRow extends StatelessWidget {
   const _OrderRow({required this.order});
 
   static const _statusColors = {'pending': Color(0xFFE09A4C), 'confirmed': Color(0xFF4C7CE0), 'shipped': Color(0xFF9B4CE0), 'delivered': NativColors.success, 'cancelled': NativColors.error};
-  static const _statusLabels = {'pending': 'انتظار', 'confirmed': 'مؤكد', 'shipped': 'شُحن', 'delivered': 'تسلّم', 'cancelled': 'ملغي'};
+  static const _statusLabels = {'pending': 'انتظار', 'confirmed': 'مؤكد', 'shipped': 'شُحن', 'delivered': 'تم التسليم', 'cancelled': 'ملغي'};
 
   @override
   Widget build(BuildContext context) {

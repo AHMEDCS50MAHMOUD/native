@@ -1,9 +1,9 @@
 class WhatsAppConfig {
   WhatsAppConfig._();
 
-  // ✅ تم تحديث الرقم المطلوب
   static const String businessPhone = '201143621765';
 
+  // رسالة الطلب الجديد (للعميل)
   static String buildOrderMessage({
     required String customerName,
     required List<dynamic> items,
@@ -15,23 +15,30 @@ class WhatsAppConfig {
     buffer.writeln('─────────────────────');
     buffer.writeln('👤 الاسم: $customerName');
     buffer.writeln('📦 المنتجات:');
-
     for (final item in items) {
-      // التعامل مع CartItem
-      final name = item.product.name;
-      final qty = item.quantity;
-      final price = item.product.price;
-      buffer.writeln('  • $name × $qty — $price ج');
+      buffer.writeln('  • ${item.product.name} × ${item.quantity} — ${item.product.price} ج');
     }
-
     buffer.writeln('─────────────────────');
     buffer.writeln('💰 الإجمالي: ${total.toStringAsFixed(0)} جنيه');
-
-    if (notes != null && notes.isNotEmpty) {
-      buffer.writeln('📝 ملاحظات: $notes');
-    }
-
+    if (notes != null && notes.isNotEmpty) buffer.writeln('📝 ملاحظات: $notes');
     buffer.writeln('\nشكراً لطلبك! سنتواصل معك قريباً ✅');
+    return buffer.toString();
+  }
+
+  // ✅ رسالة تحديث الحالة (للأدمن يبعتها للعميل)
+  static String buildStatusUpdateMessage({
+    required String customerName,
+    required String orderId,
+    required String statusLabel,
+  }) {
+    final buffer = StringBuffer();
+    buffer.writeln('🔔 *تحديث بخصوص طلبك من NATIV*');
+    buffer.writeln('─────────────────────');
+    buffer.writeln('أهلاً $customerName،');
+    buffer.writeln('نود إبلاغك بأن حالة طلبك رقم *#$orderId* أصبحت الآن:');
+    buffer.writeln('\n📍 *[ $statusLabel ]*');
+    buffer.writeln('\n─────────────────────');
+    buffer.writeln('شكراً لثقتك بنا! 🙏✨');
     return buffer.toString();
   }
 }
