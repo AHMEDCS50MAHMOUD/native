@@ -2,6 +2,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../core/di/providers.dart';
@@ -60,34 +61,52 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Text('NATIV',
-                  style: TextStyle(color: NativColors.gold, fontSize: 40,
-                      fontWeight: FontWeight.w200, letterSpacing: 12)),
-              const SizedBox(height: 10),
+                  style: TextStyle(color: NativColors.gold, fontSize: 44,
+                      fontWeight: FontWeight.w200, letterSpacing: 16)),
+              const SizedBox(height: 12),
               const Text('Luxury Fashion Store',
                   style: TextStyle(color: NativColors.creamDim, fontSize: 14, letterSpacing: 4)),
-              const SizedBox(height: 60),
+              const SizedBox(height: 100),
               
               if (_loading)
                 const CircularProgressIndicator(color: NativColors.gold)
               else
-                ElevatedButton.icon(
-                  onPressed: _signInWithGoogle,
-                  icon: Image.network('https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg', height: 20, width: 20,
-                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.login, color: Colors.white),),
-                  label: const Text('تسجيل الدخول بجوجل'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                GestureDetector(
+                  onTap: _signInWithGoogle,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FaIcon(
+                          FontAwesomeIcons.google,
+                          color: Color(0xFFDB4437), // لون جوجل الأحمر الرسمي
+                          size: 22,
+                        ),
+                        SizedBox(width: 16),
+                        Text(
+                          'تسجيل الدخول بواسطة جوجل',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: () => context.go(RouteNames.home),
-                child: const Text('تخطي والدخول كزائر', style: TextStyle(color: NativColors.creamDim)),
-              ),
             ],
           ),
         ),
