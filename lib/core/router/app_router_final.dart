@@ -46,27 +46,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: kIsWeb ? RouteNames.adminDashboard : RouteNames.splash,
     
     redirect: (context, state) {
-      // لو لسه بنعرف حالة المستخدم (Loading) ننتظر ولا نفعل شيء
       if (authState.isLoading) return null;
 
       final isLoggedIn   = authState.valueOrNull != null;
       final loc          = state.matchedLocation;
       final isAdminRoute = loc.startsWith('/admin');
+      
+      // مسارات مسموحة بدون تسجيل دخول في الموبايل
+      final isPublicRoute = loc == RouteNames.login || 
+                           loc == RouteNames.splash || 
+                           loc == RouteNames.onboarding;
 
-      // حماية الموبايل من الدخول للأدمن
+      // 1. حماية الموبايل من الدخول للأدمن
       if (!kIsWeb && isAdminRoute) return RouteNames.home;
 
-      // حماية الويب من الخروج للموبايل
+      // 2. حماية الويب من الخروج للموبايل
       if (kIsWeb && !isAdminRoute) return RouteNames.adminDashboard;
 
-      // توجيه لصفحة تسجيل الدخول لو مش مسجل
+      // 3. فرض تسجيل الدخول للعميل (الموبايل)
+      if (!kIsWeb && !isLoggedIn && !isPublicRoute) {
+        return RouteNames.login;
+      }
+
+      // 4. توجيه لصفحة تسجيل الدخول للأدمن لو مش مسجل
       if (isAdminRoute && loc != RouteNames.adminLogin && !isLoggedIn) {
         return RouteNames.adminLogin;
       }
 
-      // توجيه للداشبورد لو مسجل دخول وفتح صفحة اللوجين
-      if (loc == RouteNames.adminLogin && isLoggedIn) {
-        return RouteNames.adminDashboard;
+      // 5. لو سجلت دخول وأنت في صفحة اللوجين، رجعك للمكان المناسب
+      if (isLoggedIn && (loc == RouteNames.login || loc == RouteNames.adminLogin)) {
+        return kIsWeb ? RouteNames.adminDashboard : RouteNames.home;
       }
       
       return null;

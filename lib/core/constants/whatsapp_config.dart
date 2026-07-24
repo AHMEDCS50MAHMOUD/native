@@ -1,27 +1,31 @@
 class WhatsAppConfig {
-  WhatsAppConfig._(); // منع الـ instantiation — SOLID: Single Responsibility
+  WhatsAppConfig._();
 
-  // ← غيّر الرقم ده لرقم واتساب البيزنس بتاعك (مع كود الدولة، بدون +)
-  static const String businessPhone = '201001234567';
+  // ✅ تم تحديث الرقم المطلوب
+  static const String businessPhone = '201143621765';
 
   static String buildOrderMessage({
     required String customerName,
-    required List<Map<String, dynamic>> items,
+    required List<dynamic> items,
     required double total,
     String? notes,
   }) {
     final buffer = StringBuffer();
-    buffer.writeln('🛍️ *طلب جديد من متجر الملابس*');
+    buffer.writeln('🛍️ *طلب جديد من NATIV*');
     buffer.writeln('─────────────────────');
     buffer.writeln('👤 الاسم: $customerName');
     buffer.writeln('📦 المنتجات:');
 
     for (final item in items) {
-      buffer.writeln('  • ${item['name']} × ${item['qty']} — ${item['price']} جنيه');
+      // التعامل مع CartItem
+      final name = item.product.name;
+      final qty = item.quantity;
+      final price = item.product.price;
+      buffer.writeln('  • $name × $qty — $price ج');
     }
 
     buffer.writeln('─────────────────────');
-    buffer.writeln('💰 الإجمالي: ${total.toStringAsFixed(2)} جنيه');
+    buffer.writeln('💰 الإجمالي: ${total.toStringAsFixed(0)} جنيه');
 
     if (notes != null && notes.isNotEmpty) {
       buffer.writeln('📝 ملاحظات: $notes');

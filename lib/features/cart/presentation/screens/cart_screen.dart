@@ -3,6 +3,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/providers.dart';
 
@@ -123,7 +124,7 @@ class CartScreen extends ConsumerWidget {
               child: Container(height: 52,
                   decoration: BoxDecoration(color: NativColors.gold, borderRadius: BorderRadius.circular(10)),
                   child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(Icons.chat, color: NativColors.black, size: 20),
+                    FaIcon(FontAwesomeIcons.whatsapp, color: Color(0xFF075E54), size: 20),
                     SizedBox(width: 8),
                     Text('تأكيد الطلب', style: TextStyle(color: NativColors.black, fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 1)),
                   ])),
