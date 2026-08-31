@@ -30,7 +30,7 @@ final adminAuthProvider = StreamProvider<User?>(
 // PRODUCTS — من الـ API
 // ════════════════════════════════════════════════════════════
 
-// فلاتر البحث والكاتيجوري
+// gفلاتر البحث والكاتيجوري
 final searchQueryProvider    = StateProvider<String>((_) => '');
 final selectedCategoryProvider = StateProvider<String?>((_) => null);
 
